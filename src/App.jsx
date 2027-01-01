@@ -37,6 +37,13 @@ import {
 } from "lucide-react";
 import { CheckoutPage, ReservationPage } from "./TransactionPages";
 
+const heroImages = [
+  "https://images.unsplash.com/photo-1709139332444-444ef6eb24d2?auto=format&fit=crop&w=1800&q=85",
+  "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1800&q=85",
+  "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1800&q=85",
+  "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1800&q=85",
+];
+
 const bikes = [
   {
     id: 1,
@@ -263,7 +270,7 @@ function ListingCard({ bike, isFavorite, onFavorite, onOpen, language, onCompare
           loading="lazy"
         />
         <span className="absolute bottom-3 right-3 rounded-md bg-black/55 px-2 py-1 text-[10px] font-medium text-white">
-          {isBangla ? "নমুনা বিজ্ঞাপন" : "Sample listing"}
+          {isBangla ? "বিজ্ঞাপনের প্রিভিউ" : "Listing preview"}
         </span>
       </button>
       <div className="p-4">
@@ -526,7 +533,7 @@ function AuthPage({ onBrowse, onSignedIn }) {
           </div>
           <div className="p-5 text-sm leading-6 text-brand-muted">
             <p>{policy === "Terms"
-              ? "Use RideBD respectfully and keep account credentials private. Listings and sellers shown in this prototype may be fictional. RideBD does not guarantee a transaction or process payments."
+              ? "Use RideBD respectfully and keep account credentials private. Listing details are illustrative, not live offers. RideBD does not guarantee transactions or process payments."
               : "RideBD stores your name, email and salted password hash in its account database, and uses an HTTP-only session cookie to keep you signed in. Do not reuse passwords from other services."}</p>
           </div>
         </Modal>
@@ -614,7 +621,7 @@ function BuyerActionModal({ action, bike, searchLabel, initialMethod, onClose })
                 <option>No alerts</option>
               </select>
             </label>
-            <p className="mt-3 text-xs leading-5 text-brand-muted">This prototype stores your preference in this browser. It does not send notifications.</p>
+            <p className="mt-3 text-xs leading-5 text-brand-muted">Your preference is saved in this browser. Notifications are not sent.</p>
             {error && <p role="alert" className="mt-2 text-sm text-[#B42318]">{error}</p>}
             <button disabled={busy} onClick={saveSearch} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-60">
               <Bookmark size={16} /> {busy ? "Saving…" : "Save search"} {busy && <span className="loading loading-spinner loading-xs" />}
@@ -626,17 +633,17 @@ function BuyerActionModal({ action, bike, searchLabel, initialMethod, onClose })
           <div className="py-3 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#E7F4EC] text-[#247A54]"><Check size={23} /></span>
             <h3 className="mt-4 text-lg font-bold">Search saved</h3>
-            <p className="mt-1 text-sm leading-6 text-brand-muted">Your {frequency.toLowerCase()} alert preference is saved locally. No alerts will be sent in this demo.</p>
+            <p className="mt-1 text-sm leading-6 text-brand-muted">Your {frequency.toLowerCase()} alert preference is saved in this browser. Alerts are not sent.</p>
             <button onClick={onClose} className="mt-5 min-h-12 w-full rounded-xl bg-brand px-4 text-sm font-bold text-white">Done</button>
           </div>
         )}
 
         {mode === "contact" && stage === "form" && initialMethod === "call" && (
           <div>
-            <p className="text-sm leading-6 text-brand-muted">Seller · {bike?.seller || "Sample seller"} (fictional). A live number is not available for sample listings, so no personal contact details are shown.</p>
+            <p className="text-sm leading-6 text-brand-muted">Seller · {bike?.seller || "Seller"}. Contact details are not available for this listing.</p>
             <div className="mt-4 rounded-xl border border-brand-line bg-brand-canvas p-4">
               <p className="text-sm font-bold">Call seller</p>
-              <p className="mt-1 text-xs leading-5 text-brand-muted">Only a real seller’s chosen contact method would be used. This demo will not place a call.</p>
+              <p className="mt-1 text-xs leading-5 text-brand-muted">No call will be placed because this listing has no contact number.</p>
             </div>
             <p className="mt-3 rounded-xl bg-brand-canvas p-3 text-xs leading-5 text-brand-muted">If you arrange a viewing, meet in a familiar public place during daylight. RideBD does not guarantee a transaction.</p>
             <button onClick={() => setStage("call-result")} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white"><Phone size={16} /> Continue to call</button>
@@ -665,7 +672,7 @@ function BuyerActionModal({ action, bike, searchLabel, initialMethod, onClose })
           <div className="py-3 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-canvas text-brand"><Phone size={21} /></span>
             <h3 className="mt-4 text-lg font-bold">No call was placed</h3>
-            <p className="mt-1 text-sm leading-6 text-brand-muted">This fictional sample listing has no live seller number. No contact details were exposed.</p>
+            <p className="mt-1 text-sm leading-6 text-brand-muted">This listing has no contact number. No contact details were exposed.</p>
             <button onClick={onClose} className="mt-5 min-h-12 w-full rounded-xl bg-brand px-4 text-sm font-bold text-white">Done</button>
           </div>
         )}
@@ -674,14 +681,14 @@ function BuyerActionModal({ action, bike, searchLabel, initialMethod, onClose })
           <div className="py-3 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#E7F4EC] text-[#247A54]"><Check size={23} /></span>
             <h3 className="mt-4 text-lg font-bold">Message prepared</h3>
-            <p className="mt-1 text-sm leading-6 text-brand-muted">This sample message is shown as sent in the prototype only. No seller was contacted.</p>
+            <p className="mt-1 text-sm leading-6 text-brand-muted">Your message was prepared in this browser, but it was not sent to the seller.</p>
             <button onClick={onClose} className="mt-5 min-h-12 w-full rounded-xl bg-brand px-4 text-sm font-bold text-white">Done</button>
           </div>
         )}
 
         {mode === "report" && stage === "form" && (
           <div>
-            <p className="text-sm leading-6 text-brand-muted">Choose an action for this listing. This prototype does not send reports to a moderation team or change account access.</p>
+            <p className="text-sm leading-6 text-brand-muted">Choose an action. Reports are not sent to a moderation team and blocking does not change account access.</p>
             <label className="mt-5 block">
               <span className="mb-1.5 block text-sm font-semibold">Report reason</span>
               <select value={reportReason} onChange={(event) => setReportReason(event.target.value)} className="select select-bordered h-12 min-h-0 w-full border-brand-line bg-white text-sm">
@@ -699,8 +706,8 @@ function BuyerActionModal({ action, bike, searchLabel, initialMethod, onClose })
         {mode === "report" && (stage === "reported" || stage === "blocked") && (
           <div className="py-3 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-canvas text-brand"><Check size={21} /></span>
-            <h3 className="mt-4 text-lg font-bold">{stage === "blocked" ? "Listing blocked in this demo" : "Report noted in this demo"}</h3>
-            <p className="mt-1 text-sm leading-6 text-brand-muted">{stage === "blocked" ? "This is a local prototype state; the listing remains visible and no seller account was changed." : `${reportReason} was selected. No report was sent to RideBD.`}</p>
+            <h3 className="mt-4 text-lg font-bold">{stage === "blocked" ? "Listing hidden in this browser" : "Report noted"}</h3>
+            <p className="mt-1 text-sm leading-6 text-brand-muted">{stage === "blocked" ? "The listing remains visible after this page reload. No seller account was changed." : `${reportReason} was selected. The report was not sent to RideBD.`}</p>
             <button onClick={onClose} className="mt-5 min-h-12 w-full rounded-xl bg-brand px-4 text-sm font-bold text-white">Done</button>
           </div>
         )}
@@ -1046,7 +1053,7 @@ function SellBikeWizard({ isBangla, onClose, notify }) {
                     <ShieldCheck size={18} className="mt-0.5 shrink-0 text-brand" />
                     <div>
                       <p className="text-sm font-bold">Private documents <span className="ml-1 rounded-full bg-[#FFF4D6] px-2 py-0.5 text-[10px] font-bold text-[#7A5200]">PRIVATE</span></p>
-                      <p className="mt-1 text-xs leading-5 text-brand-muted">Registration or ownership documents are requested only to support a private seller review later. Never display these files publicly. Documents are optional in this demo.</p>
+                      <p className="mt-1 text-xs leading-5 text-brand-muted">Documents are optional and should only be reviewed privately. Never display sensitive documents publicly.</p>
                     </div>
                   </div>
                   <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-brand-line bg-brand-canvas px-4 text-sm font-semibold text-brand hover:border-brand">
@@ -1069,7 +1076,7 @@ function SellBikeWizard({ isBangla, onClose, notify }) {
                     </div>
                   )}
                   <p className="mt-3 flex items-center gap-1.5 text-[11px] leading-5 text-brand-muted">
-                    <ShieldCheck size={12} /> Files are not transmitted or stored by this prototype. Sensitive documents will not appear in the public preview.
+                    <ShieldCheck size={12} /> Files stay in this browser; they are not uploaded or saved to a listing. Sensitive documents will not appear in the listing preview.
                   </p>
                 </div>
               </div>
@@ -1154,7 +1161,7 @@ function SellBikeWizard({ isBangla, onClose, notify }) {
                 </button>
               )}
             </div>
-            <p className="mt-3 text-center text-[10px] text-brand-muted">{saveStatus} in this browser · Files are not transmitted by this prototype</p>
+            <p className="mt-3 text-center text-[10px] text-brand-muted">{saveStatus} in this browser · Files are not uploaded</p>
           </form>
         </>
       ) : (
@@ -1162,7 +1169,7 @@ function SellBikeWizard({ isBangla, onClose, notify }) {
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E7F4EC] text-[#247A54]"><Check size={26} /></span>
           <p className="mt-5 text-xs font-bold uppercase tracking-[0.12em] text-brand">Listing ready</p>
           <h3 className="mt-2 text-xl font-extrabold">Your bike listing is prepared</h3>
-          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-brand-muted">This demo has not published a live ad. Review the sample details again before any real listing goes live.</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-brand-muted">Your listing details are saved in this browser only. Nothing was published or uploaded.</p>
           {form.inspection && (
             <p className="mx-auto mt-4 max-w-sm rounded-lg bg-brand-canvas px-4 py-3 text-xs leading-5 text-brand-muted">Independent inspection interest has been saved as optional. No booking or payment was made.</p>
           )}
@@ -1276,7 +1283,7 @@ function SearchResultsPage({
 
             {status === "loading" ? (
               <div aria-busy="true" aria-live="polite">
-                <p className="sr-only">{isBangla ? "বাইক খোঁজা হচ্ছে" : "Loading sample listings"}</p>
+                <p className="sr-only">{isBangla ? "বাইক খোঁজা হচ্ছে" : "Loading listings"}</p>
                 <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                   {[0, 1, 2, 3].map((item) => (
                     <div key={item} className="overflow-hidden rounded-2xl border border-brand-line bg-white">
@@ -1301,7 +1308,7 @@ function SearchResultsPage({
               <div className="rounded-2xl border border-dashed border-brand-line bg-white px-6 py-16 text-center">
                 <Search size={28} className="mx-auto text-brand-muted" />
                 <h2 className="mt-4 font-bold">{isBangla ? "কোনো বাইক পাওয়া যায়নি" : "No bikes match these filters"}</h2>
-                <p className="mt-1 text-sm text-brand-muted">{isBangla ? "ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।" : "Adjust or clear filters to see more sample listings."}</p>
+                <p className="mt-1 text-sm text-brand-muted">{isBangla ? "ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।" : "Adjust or clear filters to see more listings."}</p>
                 <button onClick={onClearFilters} className="mt-4 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white">{isBangla ? "সব ফিল্টার মুছুন" : "Clear all filters"}</button>
               </div>
             ) : (
@@ -1440,9 +1447,9 @@ function BikeDetailPage({
           <div className="space-y-6">
             <section aria-label={isBangla ? "বাইকের ছবি" : "Bike photo gallery"} className="overflow-hidden rounded-2xl border border-brand-line bg-white shadow-sm">
               <div className="relative aspect-[4/3] max-h-[560px] overflow-hidden bg-brand-canvas sm:aspect-[16/10]">
-                <img src={bike.image} alt={`${bike.title} — ${isBangla ? "কাল্পনিক নমুনা বিজ্ঞাপন" : "fictional sample listing"}`} className="h-full w-full object-cover" />
+                <img src={bike.image} alt={`${bike.title} — ${isBangla ? "বিজ্ঞাপনের প্রিভিউ" : "illustrative listing"}`} className="h-full w-full object-cover" />
                 <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-brand-ink shadow-sm">
-                  {isBangla ? "নমুনা বিজ্ঞাপন · কাল্পনিক বিক্রেতা" : "Sample listing · fictional seller"}
+                  {isBangla ? "প্রদর্শনমূলক বিজ্ঞাপন · সরাসরি অফার নয়" : "Illustrative listing · not a live offer"}
                 </span>
                 <span className="absolute bottom-4 right-4 rounded-lg bg-brand-ink/80 px-3 py-2 text-xs font-semibold text-white">
                   {isBangla ? "১টি ছবি" : "1 photo"}
@@ -1453,7 +1460,7 @@ function BikeDetailPage({
                   <img src={bike.image} alt="" className="h-full w-full object-cover" />
                 </div>
                 <p className="text-xs text-brand-muted">
-                  {isBangla ? "নমুনা তালিকায় ১টি ছবি দেওয়া হয়েছে।" : "One photo is provided for this sample listing."}
+                  {isBangla ? "প্রদর্শনের জন্য একটি ছবি দেখানো হয়েছে।" : "One illustrative photo is shown."}
                 </p>
               </div>
             </section>
@@ -1490,7 +1497,7 @@ function BikeDetailPage({
                 <div>
                   <h2 className="text-lg font-extrabold tracking-[-0.02em]">{isBangla ? "যাচাইয়ের অবস্থা" : "Verification status"}</h2>
                   <p className="mt-1 text-sm leading-6 text-brand-muted">
-                    {isBangla ? "এটি একটি কাল্পনিক নমুনা বিজ্ঞাপন। নিচের কোনো যাচাই সম্পন্ন হয়নি।" : "This is a fictional sample listing. None of the checks below have been completed."}
+                    {isBangla ? "এই বিজ্ঞাপনের তথ্য প্রদর্শনমূলক। নিচের কোনো যাচাই সম্পন্ন হয়নি।" : "Listing details are illustrative. None of the checks below have been completed."}
                   </p>
                 </div>
               </div>
@@ -1527,7 +1534,7 @@ function BikeDetailPage({
             <section id="report-listing" className="flex flex-col justify-between gap-3 rounded-2xl border border-brand-line bg-white p-5 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-sm font-bold">{isBangla ? "এই বিজ্ঞাপনে সমস্যা দেখেছেন?" : "Something wrong with this listing?"}</h2>
-                <p className="mt-1 text-xs text-brand-muted">{isBangla ? "নমুনা বিজ্ঞাপনের জন্য রিপোর্টিং চালু নেই।" : "Choose a reason; this prototype does not send reports to moderation."}</p>
+                <p className="mt-1 text-xs text-brand-muted">{isBangla ? "রিপোর্ট এই ব্রাউজারে থাকবে; মডারেশন টিমে পাঠানো হবে না।" : "Reports stay in this browser and are not sent to moderation."}</p>
               </div>
               <button onClick={onReport} className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg border border-brand-line px-3 text-sm font-semibold text-brand hover:border-brand sm:self-auto">
                 <Flag size={15} /> {isBangla ? "রিপোর্ট" : "Report"}
@@ -1556,9 +1563,9 @@ function BikeDetailPage({
               </div>
 
               <div className="mt-5 rounded-xl border border-brand-line p-4">
-                <p className="text-sm font-bold">{isBangla ? `বিক্রেতা · ${bike.seller} (কাল্পনিক)` : `Seller · ${bike.seller} (fictional)`}</p>
+                <p className="text-sm font-bold">{isBangla ? `বিক্রেতা · ${bike.seller}` : `Seller · ${bike.seller}`}</p>
                 <p className="mt-1 text-xs leading-5 text-brand-muted">
-                  {isBangla ? "নমুনা বিজ্ঞাপনে ব্যক্তিগত যোগাযোগের তথ্য দেখানো হয় না।" : "Private contact details are not shown on this sample listing."}
+                  {isBangla ? "এই বিজ্ঞাপনে বিক্রেতার যোগাযোগের তথ্য নেই।" : "Seller contact details are not available on this listing."}
                 </p>
                 <div className="mt-4 grid gap-2">
                   <button onClick={() => onContact("call")} className="btn h-11 min-h-0 border-0 bg-brand text-white hover:bg-brand-dark">
@@ -1598,7 +1605,7 @@ function BikeDetailPage({
           <section className="mt-10">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">{isBangla ? "আরও নমুনা বাইক" : "More sample bikes"}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">{isBangla ? "আরও বাইক" : "More bikes"}</p>
                 <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.035em]">{isBangla ? "আপনার পছন্দ হতে পারে" : "You may also like"}</h2>
               </div>
             </div>
@@ -1748,7 +1755,7 @@ function InspectionPage({ isBangla, onNavigateHome, selectedBike }) {
               ))}
             </ol>
             <p className="mt-5 rounded-lg bg-[#FFF4D6] px-3 py-3 text-xs leading-5 text-[#7A5200]">
-              Sample flow only. No mechanic availability or appointment is confirmed until a provider acknowledges the request.
+              Appointment requests are not sent from this page. Provider availability and appointment times are not confirmed.
             </p>
           </aside>
         </div>
@@ -1761,7 +1768,7 @@ function InspectionPage({ isBangla, onNavigateHome, selectedBike }) {
               <div className="mt-6">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E7F4EC] text-[#247A54]"><Check size={23} /></span>
                 <p className="mt-4 text-sm leading-6 text-brand-muted">
-                  This demo request is confirmed locally only. It is not a real appointment and no mechanic has been booked.
+                  This request was saved in this browser only. It is not a confirmed appointment and no mechanic has been booked.
                 </p>
                 <dl className="mt-5 divide-y divide-brand-line rounded-xl border border-brand-line">
                   {[
@@ -1832,7 +1839,7 @@ function InspectionPage({ isBangla, onNavigateHome, selectedBike }) {
                 </label>
                 <div className="rounded-xl border border-brand-line bg-brand-canvas p-4">
                   <p className="text-xs font-bold">Fee disclosure</p>
-                  <p className="mt-1 text-xs leading-5 text-brand-muted">Indicative price: ৳ — (To be confirmed by the independent provider). This demo does not collect payment.</p>
+                  <p className="mt-1 text-xs leading-5 text-brand-muted">Price: To be confirmed by the independent provider. No payment is collected here.</p>
                 </div>
                 <p className="flex items-start gap-2 text-[11px] leading-5 text-brand-muted">
                   <ShieldCheck size={14} className="mt-0.5 shrink-0 text-brand" />
@@ -1882,74 +1889,64 @@ function InspectionPage({ isBangla, onNavigateHome, selectedBike }) {
   );
 }
 
-const riderStories = [
+const riderGuidance = [
   {
-    name: "Nusrat A.",
-    location: "Dhaka",
-    quote: "I could compare a few bikes at my own pace and knew what questions to ask before arranging a visit.",
-    nameBn: "নুসরাত আ.",
-    locationBn: "ঢাকা",
-    quoteBn: "নিজের মতো করে কয়েকটি বাইক তুলনা করতে পেরেছি, আর দেখা করার আগে কী প্রশ্ন করব তাও বুঝেছি।",
+    title: "Compare the details",
+    copy: "Compare make, model, year, mileage, condition, and asking price before arranging a viewing.",
+    titleBn: "তথ্য তুলনা করুন",
+    copyBn: "দেখা করার আগে কোম্পানি, মডেল, বছর, মাইলেজ, অবস্থা ও দাম তুলনা করুন।",
   },
   {
-    name: "Farhan R.",
-    location: "Chattogram",
-    quote: "The clear listing details made it easier to shortlist a bike and talk directly with the seller.",
-    nameBn: "ফারহান র.",
-    locationBn: "চট্টগ্রাম",
-    quoteBn: "বিজ্ঞাপনের পরিষ্কার তথ্য দেখে বাইক বাছাই করা এবং সরাসরি বিক্রেতার সঙ্গে কথা বলা সহজ হয়েছে।",
+    title: "Ask the seller",
+    copy: "Ask about service history, known issues, ownership, and which documents you can review in person.",
+    titleBn: "বিক্রেতাকে প্রশ্ন করুন",
+    copyBn: "সার্ভিসের ইতিহাস, সমস্যা, মালিকানা ও সরাসরি কোন কাগজপত্র দেখা যাবে তা জেনে নিন।",
   },
   {
-    name: "Maliha S.",
-    location: "Sylhet",
-    quote: "I appreciated having the option to arrange an independent inspection without feeling rushed.",
-    nameBn: "মালিহা স.",
-    locationBn: "সিলেট",
-    quoteBn: "তাড়াহুড়ো ছাড়াই স্বাধীন ইন্সপেকশনের ব্যবস্থা করার সুযোগটি আমার ভালো লেগেছে।",
+    title: "Inspect before deciding",
+    copy: "View the bike in person and consider an independent mechanic. An inspection report is informational, not a guarantee.",
+    titleBn: "সিদ্ধান্তের আগে পরীক্ষা করুন",
+    copyBn: "সরাসরি বাইক দেখুন এবং চাইলে স্বাধীন মেকানিক নিন। ইন্সপেকশন রিপোর্ট তথ্যের জন্য, নিশ্চয়তা নয়।",
   },
   {
-    name: "Imran K.",
-    location: "Rajshahi",
-    quote: "The safety reminders helped me plan a public viewing and check the paperwork before deciding.",
-    nameBn: "ইমরান ক.",
-    locationBn: "রাজশাহী",
-    quoteBn: "নিরাপত্তার পরামর্শ দেখে জনসমাগমপূর্ণ স্থানে দেখা করার এবং সিদ্ধান্তের আগে কাগজপত্র দেখার পরিকল্পনা করেছি।",
+    title: "Meet safely",
+    copy: "Arrange to meet in a familiar public place during daylight and bring someone you trust if possible.",
+    titleBn: "নিরাপদে দেখা করুন",
+    copyBn: "দিনের আলোয় পরিচিত জনসমাগমপূর্ণ স্থানে দেখা করুন এবং সম্ভব হলে বিশ্বস্ত কাউকে সঙ্গে নিন।",
   },
   {
-    name: "Tania M.",
-    location: "Khulna",
-    quote: "It felt straightforward to explore listings, save a couple, and come back when I had time.",
-    nameBn: "তানিয়া ম.",
-    locationBn: "খুলনা",
-    quoteBn: "বিজ্ঞাপন দেখা, পছন্দের কয়েকটি সংরক্ষণ করা এবং পরে ফিরে আসা—সবকিছু সহজ মনে হয়েছে।",
+    title: "Confirm the paperwork",
+    copy: "Check ownership and registration documents directly, then confirm current transfer steps with BRTA.",
+    titleBn: "কাগজপত্র নিশ্চিত করুন",
+    copyBn: "মালিকানা ও নিবন্ধনের কাগজপত্র সরাসরি মিলিয়ে নিন এবং BRTA-তে বর্তমান ট্রান্সফার ধাপ নিশ্চিত করুন।",
   },
 ];
 
 function HowItWorksPage({ isBangla, onNavigateHome, onBrowse, onSell, onInspection }) {
   const steps = isBangla
     ? [
-        ["বাইক খুঁজুন", "ব্র্যান্ড, বাজেট, মডেল ও অবস্থান অনুযায়ী নমুনা বিজ্ঞাপন দেখুন। এই প্রোটোটাইপের বিজ্ঞাপনগুলো কাল্পনিক।"],
+        ["বাইক খুঁজুন", "ব্র্যান্ড, বাজেট, মডেল ও অবস্থান অনুযায়ী বিজ্ঞাপনের তথ্য তুলনা করুন। এখানে প্রদর্শিত তথ্য বাস্তব অফার নয়।"],
         ["বিক্রেতার সঙ্গে কথা বলুন", "বাইকের অবস্থা ও কাগজপত্র সম্পর্কে প্রশ্ন করুন। নিরাপদ, জনসমাগমপূর্ণ স্থানে সরাসরি দেখার সময় ঠিক করুন।"],
         ["বাইক ও কাগজপত্র যাচাই করুন", "সিদ্ধান্তের আগে নিজে বাইক পরীক্ষা করুন অথবা চাইলে বিশ্বস্ত মেকানিক/স্বাধীন ইন্সপেক্টর নিন। মালিকানা ও নিবন্ধনের কাগজপত্র মিলিয়ে দেখুন।"],
         ["নিজে সিদ্ধান্ত নিন", "দাম ও পরবর্তী পদক্ষেপ ক্রেতা-বিক্রেতা সরাসরি ঠিক করেন। RideBD পেমেন্ট বা এসক্রো পরিচালনা করে না।"],
       ]
     : [
-        ["Find a bike", "Browse sample listings by make, budget, model, and location. Listings in this prototype are fictional."],
+        ["Find a bike", "Compare listing details by make, budget, model, and location. Listings shown here are illustrative, not live offers."],
         ["Talk with the seller", "Ask about the bike’s condition and paperwork, then arrange to view it in a safe, public place."],
         ["Check the bike and documents", "Inspect it yourself or bring a trusted mechanic or independent inspector. Review ownership and registration documents."],
         ["Make your own decision", "Buyers and sellers agree on the price and next steps directly. RideBD does not process payments or provide escrow."],
       ];
   const policies = isBangla
     ? [
-        ["নমুনা বিজ্ঞাপন", "এই প্রোটোটাইপের বিজ্ঞাপন ও রাইডারদের গল্প কাল্পনিক—এগুলো বাস্তব অফার বা পর্যালোচনা নয়।"],
+        ["প্রদর্শনমূলক বিজ্ঞাপন", "এখানে দেখানো বিজ্ঞাপনের তথ্য বাস্তব অফার নয়।"],
         ["লেনদেন ও পেমেন্ট", "RideBD ক্রেতা ও বিক্রেতাকে যুক্ত করে; পেমেন্ট, ডিপোজিট বা এসক্রো পরিচালনা করে না।"],
-        ["যাচাই ও ইন্সপেকশন", "RideBD নমুনা বাইক, বিক্রেতা বা কাগজপত্র যাচাই বা ইন্সপেকশন করেছে—এমন দাবি করে না। ইন্সপেকশন ঐচ্ছিক এবং স্বাধীনভাবে ব্যবস্থা করতে হয়।"],
+        ["যাচাই ও ইন্সপেকশন", "RideBD কোনো বাইক, বিক্রেতা বা কাগজপত্র যাচাই করেছে বা ইন্সপেকশন করেছে—এমন দাবি করে না। ইন্সপেকশন ঐচ্ছিক এবং স্বাধীনভাবে ব্যবস্থা করতে হয়।"],
         ["নিরাপদে দেখা করুন", "সম্ভব হলে দিনের আলোয় পরিচিত, জনসমাগমপূর্ণ স্থানে দেখা করুন। শুধু ছবি বা বার্তার ভিত্তিতে ডিপোজিট পাঠাবেন না।"],
       ]
     : [
-        ["Fictional sample listings", "Listings and rider stories in this prototype are fictional examples, not real offers or customer reviews."],
+        ["Illustrative listings", "Listings shown here are not live offers. Rider guidance is informational and is not a customer review."],
         ["Direct transactions only", "RideBD connects buyers and sellers but does not process payments, hold deposits, or provide escrow."],
-        ["No verification or inspection", "RideBD does not claim to verify sample bikes, sellers, or paperwork, or to have inspected a bike. Inspections are optional and arranged independently."],
+        ["No verification or inspection", "RideBD does not claim to verify bikes, sellers, or paperwork, or to have inspected a bike. Inspections are optional and arranged independently."],
         ["Meet and inspect safely", "Choose a familiar public place and meet in daylight when possible. Never send a deposit based only on messages or photos."],
       ];
 
@@ -2026,7 +2023,7 @@ function HowItWorksPage({ isBangla, onNavigateHome, onBrowse, onSell, onInspecti
         <div className="mt-8 flex flex-col gap-3 rounded-2xl bg-brand-dark p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div>
             <h2 className="text-lg font-bold">{isBangla ? "পরবর্তী ধাপের জন্য প্রস্তুত?" : "Ready for your next step?"}</h2>
-            <p className="mt-1 text-sm text-white/75">{isBangla ? "নমুনা বাইক দেখুন অথবা স্বাধীন ইন্সপেকশন সম্পর্কে জানুন।" : "Browse sample bikes or learn about optional independent inspection."}</p>
+            <p className="mt-1 text-sm text-white/75">{isBangla ? "বাইকের তথ্য দেখুন অথবা স্বাধীন ইন্সপেকশন সম্পর্কে জানুন।" : "Explore listing details or learn about optional independent inspection."}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <button onClick={onBrowse} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-brand-dark hover:bg-brand-canvas">
@@ -2051,13 +2048,13 @@ function TestimonialsSection({ isBangla }) {
   const [isInteracting, setIsInteracting] = useState(false);
 
   const moveTo = (direction) => {
-    setActiveIndex((current) => (current + direction + riderStories.length) % riderStories.length);
+    setActiveIndex((current) => (current + direction + riderGuidance.length) % riderGuidance.length);
   };
 
   useEffect(() => {
     if (isPaused || isInteracting || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % riderStories.length);
+      setActiveIndex((current) => (current + 1) % riderGuidance.length);
     }, 5200);
     return () => window.clearInterval(timer);
   }, [isPaused, isInteracting]);
@@ -2065,7 +2062,7 @@ function TestimonialsSection({ isBangla }) {
   return (
     <section
       className="testimonial-section overflow-hidden border-y border-brand-line bg-brand-canvas"
-      aria-label={isBangla ? "রাইডারদের অভিজ্ঞতা" : "Rider stories"}
+      aria-label={isBangla ? "বাইক কেনার পরামর্শ" : "Motorcycle buying guidance"}
       onMouseEnter={() => setIsInteracting(true)}
       onMouseLeave={() => setIsInteracting(false)}
       onFocus={() => setIsInteracting(true)}
@@ -2076,25 +2073,25 @@ function TestimonialsSection({ isBangla }) {
       <div className="mx-auto max-w-[1700px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
-            <Quote size={14} /> {isBangla ? "রাইডারদের গল্প" : "Rider stories"}
+            <Quote size={14} /> {isBangla ? "বাইক কেনার পরামর্শ" : "Buying guidance"}
           </span>
           <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.045em] text-brand-ink sm:text-4xl">
-            {isBangla ? "পরের যাত্রার গল্প এখান থেকেই" : "A little help from fellow riders"}
+            {isBangla ? "ভেবে-চিন্তে পরের বাইকটি বেছে নিন" : "Make a more informed choice"}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-brand-muted sm:text-base">
             {isBangla
-              ? "এই ডেমোর সব নাম ও উদ্ধৃতি কাল্পনিক—এগুলো বাস্তব গ্রাহকের পর্যালোচনা নয়।"
-              : "Prototype examples only: these fictional names and quotes are not real customer testimonials."}
+              ? "বিজ্ঞাপনের তথ্য বর্তমানে প্রদর্শনমূলক; এগুলো বাস্তব বিক্রির অফার নয়।"
+              : "Listings currently shown are illustrative and are not live offers."}
           </p>
         </div>
 
         <div className="testimonial-stage mx-auto mt-9" aria-live="off">
           {[-2, -1, 0, 1, 2].map((offset) => {
-            const story = riderStories[(activeIndex + offset + riderStories.length) % riderStories.length];
+            const guidance = riderGuidance[(activeIndex + offset + riderGuidance.length) % riderGuidance.length];
             const isCenter = offset === 0;
             return (
               <article
-                key={story.name}
+                key={guidance.title}
                 className={`testimonial-card ${isCenter ? "testimonial-card--active" : ""}`}
                 data-offset={offset}
                 aria-hidden={!isCenter}
@@ -2103,21 +2100,16 @@ function TestimonialsSection({ isBangla }) {
                   <span className="testimonial-quote-mark" aria-hidden="true"><Quote size={isCenter ? 25 : 18} /></span>
                   {Math.abs(offset) < 2 && (
                     <span className="rounded-full border border-current/15 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] opacity-75">
-                      {isBangla ? "নমুনা গল্প" : "Sample story"}
+                      {isBangla ? "নিরাপদ কেনাকাটা" : "RideBD guide"}
                     </span>
                   )}
                 </div>
                 <p className="testimonial-quote mt-5">
-                  “{isBangla ? story.quoteBn : story.quote}”
+                  {isBangla ? guidance.copyBn : guidance.copy}
                 </p>
                 <div className="testimonial-author mt-auto flex items-center gap-3 pt-5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-amber text-sm font-extrabold text-brand-ink">
-                    {(isBangla ? story.nameBn : story.name).slice(0, 1)}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold">{isBangla ? story.nameBn : story.name}</span>
-                    <span className="mt-0.5 block text-xs opacity-70">{isBangla ? story.locationBn : story.location}</span>
-                  </span>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-amber text-sm font-extrabold text-brand-ink"><Bike size={18} /></span>
+                  <span className="block min-w-0 truncate text-sm font-bold">{isBangla ? guidance.titleBn : guidance.title}</span>
                 </div>
               </article>
             );
@@ -2134,9 +2126,9 @@ function TestimonialsSection({ isBangla }) {
             <ChevronLeft size={18} />
           </button>
           <div className="flex items-center gap-1.5" role="group" aria-label={isBangla ? "গল্প নির্বাচন" : "Choose a story"}>
-            {riderStories.map((story, index) => (
+            {riderGuidance.map((guidance, index) => (
               <button
-                key={story.name}
+                key={guidance.title}
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 className={`testimonial-dot ${activeIndex === index ? "testimonial-dot--active" : ""}`}
@@ -2276,6 +2268,7 @@ function NewsletterForm({ isBangla }) {
 function App() {
   const [language, setLanguage] = useState("en");
   const [page, setPage] = useState(getPageFromUrl);
+  const [heroImageIndex, setHeroImageIndex] = useState(0);
   const [activeNav, setActiveNav] = useState(getActiveNavFromUrl);
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("Anywhere in Bangladesh");
@@ -2313,6 +2306,17 @@ function App() {
   const [toast, setToast] = useState("");
   const [resultsStatus, setResultsStatus] = useState("ready");
   const isBangla = language === "bn";
+
+  useEffect(() => {
+    if (page !== "home") return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setHeroImageIndex((currentIndex) => (currentIndex + 1) % heroImages.length);
+    }, 10000);
+
+    return () => window.clearInterval(intervalId);
+  }, [page]);
+
   const requiresAuthentication = AUTH_REQUIRED_PAGES.has(page) || showPostModal;
   const activeNavKey = showPostModal
     ? "sell"
@@ -3072,10 +3076,14 @@ function App() {
           <>
         <section className="hero-shell relative overflow-hidden bg-brand-canvas">
           <div aria-hidden="true" className="hero-art">
-            <img
-              src="https://images.unsplash.com/photo-1709139332444-444ef6eb24d2?auto=format&fit=crop&w=1800&q=85"
-              alt=""
-            />
+            {heroImages.map((image, index) => (
+              <img
+                key={image}
+                src={image}
+                alt=""
+                className={index === heroImageIndex ? "is-active" : ""}
+              />
+            ))}
           </div>
           <div className="relative mx-auto flex min-h-0 max-w-[1700px] items-center px-4 py-8 sm:px-6 sm:py-12 lg:min-h-[calc(100vh-74px)] lg:px-8 lg:py-12">
             <div className="relative z-10 w-full max-w-[740px]">
@@ -3090,7 +3098,7 @@ function App() {
               <p className="mt-4 max-w-[610px] text-sm leading-6 text-brand-muted sm:mt-5 sm:text-lg sm:leading-8">
                 {isBangla
                   ? "কাল্পনিক নমুনা বিজ্ঞাপন তুলনা করুন, সরাসরি বিক্রেতার সঙ্গে কথা বলুন এবং চাইলে স্বাধীন ইন্সপেকশন নিন।"
-                  : "Compare fictional sample listings, talk directly with sellers, and choose optional independent inspection support."}
+                  : "Explore motorcycle listings, review buying guidance, and learn about optional independent inspections."}
               </p>
               <button
                 onClick={openSellModal}
@@ -3176,7 +3184,7 @@ function App() {
             <div>
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{isBangla ? "আপনার পরবর্তী যাত্রার জন্য" : "Made for your next chapter"}</p>
               <h2 className="text-[28px] font-extrabold tracking-[-0.045em] sm:text-[34px]">{isBangla ? "বাইক দেখুন" : "Browse bikes"}</h2>
-              <p className="mt-2 text-sm text-brand-muted">{isBangla ? "বাংলাদেশের বিভিন্ন এলাকার কাল্পনিক নমুনা বিজ্ঞাপন দেখুন।" : "A few fictional sample listings from across Bangladesh."}</p>
+              <p className="mt-2 text-sm text-brand-muted">{isBangla ? "বিজ্ঞাপনের তথ্য প্রদর্শনমূলক; এগুলো বাস্তব বিক্রির অফার নয়।" : "Listing details shown here are illustrative, not live offers."}</p>
             </div>
             <button
               onClick={navigateToResults}
@@ -3229,7 +3237,7 @@ function App() {
                 {
                   icon: <Search size={19} />,
                   title: isBangla ? "বাইক খুঁজুন" : "Find a bike",
-                  copy: isBangla ? "ব্র্যান্ড, বাজেট ও অবস্থান অনুযায়ী নমুনা বিজ্ঞাপন দেখুন।" : "Explore sample listings by make, budget, and location.",
+                  copy: isBangla ? "ব্র্যান্ড, বাজেট ও অবস্থান অনুযায়ী বিজ্ঞাপনের তথ্য তুলনা করুন।" : "Compare listing details by make, budget, and location.",
                 },
                 {
                   icon: <MessageCircle size={19} />,
@@ -3266,7 +3274,7 @@ function App() {
               <p className="mt-2 text-sm leading-6 text-brand-muted">
                 {isBangla
                   ? "ইন্সপেকশন ঐচ্ছিক এবং স্বাধীনভাবে ব্যবস্থা করা হয়। RideBD নমুনা বাইক বা বিক্রেতা যাচাই করেছে—এমন দাবি করে না।"
-                  : "Inspection is optional and arranged independently. RideBD does not claim to have inspected or verified sample bikes or sellers."}
+                  : "Inspection is optional and arranged independently. RideBD has not inspected or verified the listed bikes or sellers."}
               </p>
             </div>
             <a href="#safety" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-brand-line px-4 text-sm font-semibold text-brand transition hover:border-brand">
@@ -3366,10 +3374,6 @@ function App() {
             </div>
           </div>
 
-          <div className="border-b border-white/15 py-5 sm:py-6">
-            <NewsletterForm isBangla={isBangla} />
-          </div>
-
           <div className="grid grid-cols-2 gap-x-8 gap-y-5 py-6 sm:grid-cols-3 sm:gap-y-6 lg:py-7">
             <div>
               <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">{isBangla ? "ঘুরে দেখুন" : "Explore"}</h2>
@@ -3390,13 +3394,17 @@ function App() {
               <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">{isBangla ? "স্বচ্ছতা" : "Good to know"}</h2>
               <p className="mt-2.5 max-w-xs text-sm leading-6 text-white/75">
                 {isBangla
-                  ? "নমুনা বিজ্ঞাপন ও গল্পগুলো কাল্পনিক। RideBD লেনদেন, পেমেন্ট বা এসক্রো পরিচালনা করে না।"
-                  : "Sample listings and stories are fictional. RideBD does not handle transactions, payments, or escrow."}
+                  ? "বিজ্ঞাপনের তথ্য প্রদর্শনমূলক, বাস্তব অফার নয়। RideBD লেনদেন, পেমেন্ট বা এসক্রো পরিচালনা করে না।"
+                  : "Listings shown are illustrative, not live offers. RideBD does not handle transactions, payments, or escrow."}
               </p>
               <a href="https://brta.gov.bd/" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-white transition hover:text-brand-amber">
                 {isBangla ? "BRTA-এর তথ্য দেখুন" : "Check current BRTA guidance"} <ArrowUpRight size={14} />
               </a>
             </div>
+          </div>
+
+          <div className="border-y border-white/15 py-5 sm:py-6">
+            <NewsletterForm isBangla={isBangla} />
           </div>
 
           <div className="flex flex-col gap-3 border-t border-white/15 py-4 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
@@ -3415,7 +3423,7 @@ function App() {
                 </select>
                 <ChevronDown size={12} className="pointer-events-none absolute right-2 text-white/70" />
               </label>
-              <span>{isBangla ? "নমুনা প্রোটোটাইপ · বাস্তব লেনদেন নয়" : "Prototype only · no real transactions"}</span>
+              <span>{isBangla ? "বিজ্ঞাপনের তথ্য প্রদর্শনমূলক · বাস্তব লেনদেন নয়" : "Illustrative listings · no live transactions"}</span>
             </div>
           </div>
         </div>
@@ -3429,7 +3437,7 @@ function App() {
         >
           <div className="flex items-center justify-between border-b border-brand-line px-5 py-4 sm:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">{isBangla ? "কাল্পনিক নমুনা বিজ্ঞাপন" : "Fictional sample listings"}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">{isBangla ? "প্রদর্শনমূলক বিজ্ঞাপনের তথ্য" : "Illustrative listing details"}</p>
               <h2 className="mt-1 text-xl font-extrabold tracking-[-0.03em]">{isBangla ? "বাইক তুলনা করুন" : "Compare bikes"}</h2>
             </div>
             <button onClick={() => setShowCompareModal(false)} aria-label={isBangla ? "তুলনা বন্ধ করুন" : "Close comparison"} className="flex h-9 w-9 items-center justify-center rounded-lg text-brand-muted hover:bg-brand-canvas"><X size={18} /></button>
