@@ -41,8 +41,8 @@ textarea:focus-visible {
 
 .hero-art {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 61%;
+  inset: 0 max(32px, calc((100% - 1700px) / 2 + 32px)) 0 auto;
+  width: min(61%, 960px);
   overflow: hidden;
   pointer-events: none;
 }
@@ -68,7 +68,8 @@ textarea:focus-visible {
 
 @media (max-width: 767px) {
   .hero-art {
-    width: 100%;
+    right: 16px;
+    width: calc(100% - 32px);
     height: 330px;
   }
 

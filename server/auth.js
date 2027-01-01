@@ -33,6 +33,10 @@ database.exec(`
     expires_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+  CREATE TABLE IF NOT EXISTS newsletter_subscriptions (
+    email TEXT PRIMARY KEY,
+    subscribed_at INTEGER NOT NULL
+  );
 `);
 
 const findUserByEmail = database.prepare(
@@ -51,6 +55,11 @@ const findSessionUser = database.prepare(`
   WHERE sessions.token_hash = ? AND sessions.expires_at > ?
 `);
 const deleteSession = database.prepare("DELETE FROM sessions WHERE token_hash = ?");
+const saveNewsletterSubscription = database.prepare(`
+  INSERT INTO newsletter_subscriptions (email, subscribed_at)
+  VALUES (?, ?)
+  ON CONFLICT(email) DO UPDATE SET subscribed_at = excluded.subscribed_at
+`);
 
 function respond(response, status, payload, headers = {}) {
   response.writeHead(status, {
@@ -200,12 +209,47 @@ async function handleLogin(request, response) {
   respond(response, 200, { user: { id: user.id, name: user.name, email: user.email } });
 }
 
+async function handleNewsletterSubscription(request, response) {
+  if (request.method !== "POST") {
+    respond(response, 405, { error: "Method not allowed." }, { Allow: "POST" });
+    return;
+  }
+  if (!isSameOrigin(request)) {
+    respond(response, 403, { error: "This request was not allowed." });
+    return;
+  }
+  if (checkRateLimit(request, response)) return;
+
+  const body = await readJson(request);
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    respond(response, 400, { error: "Enter a valid email address." });
+    return;
+  }
+
+  saveNewsletterSubscription.run(email, Date.now());
+  respond(response, 200, { ok: true });
+}
+
 export async function handleAuthRequest(request, response) {
   let pathname;
   try {
     pathname = new URL(request.url, `http://${request.headers.host || "localhost"}`).pathname;
   } catch {
     respond(response, 400, { error: "Invalid request URL." });
+    return true;
+  }
+  if (pathname === "/api/newsletter") {
+    try {
+      await handleNewsletterSubscription(request, response);
+    } catch (error) {
+      if (error.statusCode) {
+        respond(response, error.statusCode, { error: error.message });
+        return true;
+      }
+      console.error("RideBD newsletter signup failed:", error);
+      respond(response, 500, { error: "Newsletter signup is temporarily unavailable. Please try again." });
+    }
     return true;
   }
   if (!pathname.startsWith("/api/auth/")) return false;

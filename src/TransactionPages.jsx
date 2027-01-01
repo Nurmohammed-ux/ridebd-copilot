@@ -119,7 +119,7 @@ export function ReservationPage({ bike, onBack, onSignIn, onInspection, signedIn
 
   return (
     <section className="min-h-[70vh] bg-brand-canvas">
-      <div className="mx-auto max-w-[1080px] px-4 py-6 sm:px-6 sm:py-9 lg:px-8">
+      <div className="mx-auto max-w-[1700px] px-4 py-6 sm:px-6 sm:py-9 lg:px-8">
         <PageIntro eyebrow="Bike reservation · separate from purchase" title={form.status === "form" ? "Request a reservation" : statusContent[form.status][0]} copy={form.status === "form" ? "Ask this fictional seller to hold a viewing for this bike. A request does not reserve it unless the seller accepts." : statusContent[form.status][1]} onBack={onBack} />
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-5">
@@ -274,7 +274,7 @@ export function CheckoutPage({ bike, onBack, onSignIn, onInspection, signedIn, u
 
   return (
     <section className="min-h-[70vh] bg-brand-canvas">
-      <div className="mx-auto max-w-[1120px] px-4 py-6 sm:px-6 sm:py-9 lg:px-8">
+      <div className="mx-auto max-w-[1700px] px-4 py-6 sm:px-6 sm:py-9 lg:px-8">
         <PageIntro eyebrow="Purchase checkout · not a reservation" title={form.status === "form" ? "Purchase this bike" : statusTitles[form.status]} copy={form.status === "form" ? "Review the bike, add only the details needed for contact and handover, then submit an order request. No payment is processed here." : form.status === "pending" ? "Your local prototype request is awaiting seller confirmation. No payment was made and the order is not confirmed." : "This is a prototype status preview, not a live availability or payment result."} onBack={onBack} />
         {form.status === "form" ? (
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_330px]">

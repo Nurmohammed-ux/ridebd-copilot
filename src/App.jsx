@@ -12,7 +12,11 @@ import {
   ClipboardCheck,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
+  Facebook,
   Heart,
+  Instagram,
   MapPin,
   Menu,
   MessageCircle,
@@ -28,6 +32,7 @@ import {
   ShieldCheck,
   UserRound,
   SlidersHorizontal,
+  Youtube,
   X,
 } from "lucide-react";
 import { CheckoutPage, ReservationPage } from "./TransactionPages";
@@ -217,6 +222,7 @@ const bikes = [
 
 const brands = ["All bikes", "Yamaha", "Honda", "Suzuki", "Bajaj", "TVS", "Hero"];
 const RESULTS_PAGE_SIZE = 6;
+const AUTH_REQUIRED_PAGES = new Set(["detail", "inspection", "reservation", "checkout"]);
 
 function isValidBangladeshPhone(value) {
   const normalized = value.replace(/[\s-]/g, "");
@@ -246,7 +252,7 @@ function ListingCard({ bike, isFavorite, onFavorite, onOpen, language, onCompare
   return (
     <article className="group overflow-hidden rounded-2xl border border-brand-line bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-soft">
       <button
-        className="listing-photo relative block h-[210px] w-full overflow-hidden text-left sm:h-[190px]"
+        className="listing-photo relative block h-[290px] w-full overflow-hidden text-left sm:h-[270px]"
         onClick={() => onOpen(bike)}
         aria-label={isBangla ? `${bike.title} বিস্তারিত দেখুন` : `View ${bike.title}`}
       >
@@ -333,12 +339,11 @@ function Modal({ children, onClose, title, size = "max-w-xl" }) {
 
 function AuthPage({ onBrowse, onSignedIn }) {
   const [mode, setMode] = useState("login");
-  const [stage, setStage] = useState("form");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [consented, setConsented] = useState(false);
-  const [authenticatedUser, setAuthenticatedUser] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [policy, setPolicy] = useState("");
@@ -381,9 +386,7 @@ function AuthPage({ onBrowse, onSignedIn }) {
         throw new Error("Authentication is temporarily unavailable. Please try again.");
       }
       if (!response.ok) throw new Error(result.error || "Authentication failed. Please try again.");
-      setAuthenticatedUser(result.user);
-      setStage("success");
-      setPassword("");
+      onSignedIn(result.user);
     } catch (requestError) {
       setError(requestError instanceof Error && requestError.message !== "Failed to fetch"
         ? requestError.message
@@ -407,17 +410,7 @@ function AuthPage({ onBrowse, onSignedIn }) {
           </div>
 
           <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-9">
-            {stage === "success" ? (
-              <div className="text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-brand"><Check size={26} /></span>
-                <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-brand">RideBD account</p>
-                <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">You’re signed in</h1>
-                <p className="mt-3 text-sm leading-6 text-brand-muted">Welcome{authenticatedUser?.name ? `, ${authenticatedUser.name}` : ""}. You’re securely signed in.</p>
-                <p className="mt-4 rounded-xl border border-brand-line bg-white p-3 text-xs leading-5 text-brand-muted">Your password is stored as a salted hash. Your session is held in an HTTP-only cookie.</p>
-                <button type="button" onClick={() => onSignedIn(authenticatedUser)} className="mt-6 min-h-12 w-full rounded-xl bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">Continue browsing</button>
-              </div>
-            ) : (
-              <div>
+            <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Welcome to RideBD</p>
                 <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-[34px]">
                   {mode === "login" ? "Good to see you again." : "Create your RideBD account."}
@@ -455,10 +448,21 @@ function AuthPage({ onBrowse, onSignedIn }) {
                     <span className="mb-1.5 block text-sm font-semibold">Email address</span>
                     <input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} autoComplete="email" placeholder="you@example.com" className={authInputClass} />
                   </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold">Password</span>
-                    <input type="password" required minLength={8} value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} autoComplete={mode === "register" ? "new-password" : "current-password"} placeholder="At least 8 characters" className={authInputClass} />
-                  </label>
+                  <div>
+                    <label htmlFor="auth-password" className="mb-1.5 block text-sm font-semibold">Password</label>
+                    <div className="relative">
+                      <input id="auth-password" type={showPassword ? "text" : "password"} required minLength={8} value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} autoComplete={mode === "register" ? "new-password" : "current-password"} placeholder="At least 8 characters" className={`${authInputClass} pr-12`} />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((visible) => !visible)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-pressed={showPassword}
+                        className="absolute inset-y-0 right-1 flex w-10 items-center justify-center rounded-lg text-brand-muted transition hover:text-brand"
+                      >
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
 
                   {mode === "register" && (
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-white p-3">
@@ -483,8 +487,7 @@ function AuthPage({ onBrowse, onSignedIn }) {
                   <button type="button" onClick={onBrowse} className="font-bold text-brand underline underline-offset-2">Continue browsing</button>
                 </p>
                 <p className="mt-4 text-center text-[10px] leading-5 text-brand-muted">Secure authentication is provided by this RideBD server.</p>
-              </div>
-            )}
+            </div>
           </div>
           <p className="mx-auto w-full max-w-[420px] text-center text-[10px] text-brand-muted">© 2026 RideBD · Your ride, your journey</p>
         </section>
@@ -1207,7 +1210,7 @@ function SearchResultsPage({
 
   return (
     <section className={`min-h-[70vh] bg-brand-canvas ${comparedBikes.length > 0 ? "pb-32" : ""}`}>
-      <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-8">
         <button onClick={onNavigateHome} className="mb-5 text-sm font-semibold text-brand hover:text-brand-dark">
           <span className="mr-1 inline-block rotate-180">→</span>
           {isBangla ? "হোমপেজ" : "Home"}
@@ -1277,7 +1280,7 @@ function SearchResultsPage({
                 <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                   {[0, 1, 2, 3].map((item) => (
                     <div key={item} className="overflow-hidden rounded-2xl border border-brand-line bg-white">
-                      <div className="skeleton h-[190px] w-full rounded-none bg-brand-line" />
+                      <div className="skeleton h-[290px] w-full rounded-none bg-brand-line sm:h-[270px]" />
                       <div className="space-y-3 p-4">
                         <div className="skeleton h-4 w-3/4 bg-brand-line" />
                         <div className="skeleton h-3 w-1/2 bg-brand-line" />
@@ -1422,7 +1425,7 @@ function BikeDetailPage({
   ];
   return (
     <section className="min-h-[70vh] bg-brand-canvas pb-24 md:pb-12">
-      <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-[1700px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <button onClick={onNavigateBack} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:text-brand-dark">
             <span className="inline-block rotate-180">→</span>
@@ -1685,7 +1688,7 @@ function InspectionPage({ isBangla, onNavigateHome, selectedBike }) {
 
   return (
     <section className="min-h-[70vh] bg-brand-canvas pb-16">
-      <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-8">
         <button onClick={onNavigateHome} className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:text-brand-dark">
           <span className="inline-block rotate-180">→</span>
           {isBangla ? "হোমপেজ" : "Home"}
@@ -1922,6 +1925,126 @@ const riderStories = [
   },
 ];
 
+function HowItWorksPage({ isBangla, onNavigateHome, onBrowse, onSell, onInspection }) {
+  const steps = isBangla
+    ? [
+        ["বাইক খুঁজুন", "ব্র্যান্ড, বাজেট, মডেল ও অবস্থান অনুযায়ী নমুনা বিজ্ঞাপন দেখুন। এই প্রোটোটাইপের বিজ্ঞাপনগুলো কাল্পনিক।"],
+        ["বিক্রেতার সঙ্গে কথা বলুন", "বাইকের অবস্থা ও কাগজপত্র সম্পর্কে প্রশ্ন করুন। নিরাপদ, জনসমাগমপূর্ণ স্থানে সরাসরি দেখার সময় ঠিক করুন।"],
+        ["বাইক ও কাগজপত্র যাচাই করুন", "সিদ্ধান্তের আগে নিজে বাইক পরীক্ষা করুন অথবা চাইলে বিশ্বস্ত মেকানিক/স্বাধীন ইন্সপেক্টর নিন। মালিকানা ও নিবন্ধনের কাগজপত্র মিলিয়ে দেখুন।"],
+        ["নিজে সিদ্ধান্ত নিন", "দাম ও পরবর্তী পদক্ষেপ ক্রেতা-বিক্রেতা সরাসরি ঠিক করেন। RideBD পেমেন্ট বা এসক্রো পরিচালনা করে না।"],
+      ]
+    : [
+        ["Find a bike", "Browse sample listings by make, budget, model, and location. Listings in this prototype are fictional."],
+        ["Talk with the seller", "Ask about the bike’s condition and paperwork, then arrange to view it in a safe, public place."],
+        ["Check the bike and documents", "Inspect it yourself or bring a trusted mechanic or independent inspector. Review ownership and registration documents."],
+        ["Make your own decision", "Buyers and sellers agree on the price and next steps directly. RideBD does not process payments or provide escrow."],
+      ];
+  const policies = isBangla
+    ? [
+        ["নমুনা বিজ্ঞাপন", "এই প্রোটোটাইপের বিজ্ঞাপন ও রাইডারদের গল্প কাল্পনিক—এগুলো বাস্তব অফার বা পর্যালোচনা নয়।"],
+        ["লেনদেন ও পেমেন্ট", "RideBD ক্রেতা ও বিক্রেতাকে যুক্ত করে; পেমেন্ট, ডিপোজিট বা এসক্রো পরিচালনা করে না।"],
+        ["যাচাই ও ইন্সপেকশন", "RideBD নমুনা বাইক, বিক্রেতা বা কাগজপত্র যাচাই বা ইন্সপেকশন করেছে—এমন দাবি করে না। ইন্সপেকশন ঐচ্ছিক এবং স্বাধীনভাবে ব্যবস্থা করতে হয়।"],
+        ["নিরাপদে দেখা করুন", "সম্ভব হলে দিনের আলোয় পরিচিত, জনসমাগমপূর্ণ স্থানে দেখা করুন। শুধু ছবি বা বার্তার ভিত্তিতে ডিপোজিট পাঠাবেন না।"],
+      ]
+    : [
+        ["Fictional sample listings", "Listings and rider stories in this prototype are fictional examples, not real offers or customer reviews."],
+        ["Direct transactions only", "RideBD connects buyers and sellers but does not process payments, hold deposits, or provide escrow."],
+        ["No verification or inspection", "RideBD does not claim to verify sample bikes, sellers, or paperwork, or to have inspected a bike. Inspections are optional and arranged independently."],
+        ["Meet and inspect safely", "Choose a familiar public place and meet in daylight when possible. Never send a deposit based only on messages or photos."],
+      ];
+
+  return (
+    <section className="min-h-[70vh] bg-brand-canvas">
+      <div className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <button onClick={onNavigateHome} className="mb-5 text-sm font-semibold text-brand hover:text-brand-dark">
+          <span className="mr-1 inline-block rotate-180">→</span>{isBangla ? "হোমপেজ" : "Home"}
+        </button>
+        <header className="max-w-3xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{isBangla ? "রাইডবিড গাইড" : "THE RIDEBD GUIDE"}</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em] sm:text-4xl">{isBangla ? "যেভাবে RideBD কাজ করে" : "How RideBD works"}</h1>
+          <p className="mt-3 text-sm leading-6 text-brand-muted sm:text-base sm:leading-7">
+            {isBangla
+              ? "নিজের গতিতে বাইক খুঁজুন, বিক্রেতার সঙ্গে কথা বলুন এবং তথ্য জেনে সিদ্ধান্ত নিন। কেনাবেচার আগে নিচের ধাপ ও নীতিগুলো পড়ুন।"
+              : "Explore at your own pace, speak directly with a seller, and make an informed decision. Review these steps and policies before you buy or sell."}
+          </p>
+        </header>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {steps.map(([title, copy], index) => (
+            <article key={title} className="rounded-2xl border border-brand-line bg-white p-5 shadow-sm sm:p-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-canvas text-sm font-extrabold text-brand">{String(index + 1).padStart(2, "0")}</span>
+              <h2 className="mt-4 text-base font-bold">{title}</h2>
+              <p className="mt-2 text-sm leading-6 text-brand-muted">{copy}</p>
+            </article>
+          ))}
+        </div>
+
+        <section className="mt-8 rounded-2xl border border-brand-line bg-white p-5 sm:p-8">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-canvas text-brand"><ShieldCheck size={21} /></span>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand">{isBangla ? "কেনার আগে যাচাই করুন" : "BEFORE YOU DECIDE"}</p>
+              <h2 className="mt-1 text-xl font-extrabold tracking-[-0.03em]">{isBangla ? "নিরাপত্তা ও কাগজপত্র" : "Safety and paperwork"}</h2>
+            </div>
+          </div>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl bg-brand-canvas p-4 sm:p-5">
+              <h3 className="text-sm font-bold">{isBangla ? "বাইকটি সরাসরি দেখুন" : "See the bike in person"}</h3>
+              <p className="mt-2 text-sm leading-6 text-brand-muted">
+                {isBangla
+                  ? "সম্ভব হলে দিনের আলোয় জনসমাগমপূর্ণ স্থানে দেখা করুন। বাইকটি চালু করে দেখুন এবং চাইলে বিশ্বস্ত মেকানিকের সহায়তা নিন।"
+                  : "Meet in a public place and in daylight when possible. Check the bike in person, and bring a trusted mechanic if you wish."}
+              </p>
+            </div>
+            <div className="rounded-xl bg-brand-canvas p-4 sm:p-5">
+              <h3 className="text-sm font-bold">{isBangla ? "মালিকানা ও নিবন্ধন মিলিয়ে নিন" : "Review ownership and registration"}</h3>
+              <p className="mt-2 text-sm leading-6 text-brand-muted">
+                {isBangla
+                  ? "বিক্রেতার দেওয়া কাগজপত্র নিজে পরীক্ষা করুন এবং বর্তমান স্থানান্তর-সংক্রান্ত নির্দেশনার জন্য BRTA-এর তথ্য দেখুন।"
+                  : "Review the documents yourself and check current transfer guidance with the Bangladesh Road Transport Authority (BRTA)."}
+              </p>
+              <a href="https://brta.gov.bd/" target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-brand hover:text-brand-dark">
+                {isBangla ? "BRTA-এর তথ্য দেখুন" : "Visit BRTA guidance"} <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-8" aria-labelledby="how-policies-heading">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{isBangla ? "স্বচ্ছতার নীতি" : "TRANSPARENCY"}</p>
+          <h2 id="how-policies-heading" className="mt-2 text-2xl font-extrabold tracking-[-0.04em]">{isBangla ? "RideBD-এর নীতিগুলো জানুন" : "Know the marketplace policies"}</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {policies.map(([title, copy]) => (
+              <article key={title} className="rounded-2xl border border-brand-line bg-white p-5">
+                <h3 className="text-sm font-bold">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-brand-muted">{copy}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-8 flex flex-col gap-3 rounded-2xl bg-brand-dark p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div>
+            <h2 className="text-lg font-bold">{isBangla ? "পরবর্তী ধাপের জন্য প্রস্তুত?" : "Ready for your next step?"}</h2>
+            <p className="mt-1 text-sm text-white/75">{isBangla ? "নমুনা বাইক দেখুন অথবা স্বাধীন ইন্সপেকশন সম্পর্কে জানুন।" : "Browse sample bikes or learn about optional independent inspection."}</p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button onClick={onBrowse} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-brand-dark hover:bg-brand-canvas">
+              {isBangla ? "বাইক দেখুন" : "Browse bikes"} <ArrowRight size={15} />
+            </button>
+            <button onClick={onInspection} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 px-4 text-sm font-bold text-white hover:border-white">
+              {isBangla ? "ইন্সপেকশন" : "Inspection"} <ArrowRight size={15} />
+            </button>
+            <button onClick={onSell} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 px-4 text-sm font-bold text-white hover:border-white">
+              {isBangla ? "বাইক বিক্রি করুন" : "Sell your bike"} <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function TestimonialsSection({ isBangla }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -1950,7 +2073,7 @@ function TestimonialsSection({ isBangla }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsInteracting(false);
       }}
     >
-      <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+      <div className="mx-auto max-w-[1700px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">
             <Quote size={14} /> {isBangla ? "রাইডারদের গল্প" : "Rider stories"}
@@ -2060,6 +2183,7 @@ function getPageFromUrl() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("page") === "auth") return "auth";
   if (params.get("page") === "results") return "results";
+  if (params.get("page") === "how") return "how";
   if (params.get("page") === "detail" && getBikeFromUrl()) return "detail";
   if (params.get("page") === "inspection") return "inspection";
   if (params.get("page") === "reservation" && getBikeFromUrl()) return "reservation";
@@ -2071,9 +2195,82 @@ function getActiveNavFromUrl() {
   const currentPage = getPageFromUrl();
   if (currentPage === "results" || currentPage === "detail" || currentPage === "reservation" || currentPage === "checkout") return "buy";
   if (currentPage === "inspection") return "inspection";
+  if (currentPage === "how") return "how";
   if (window.location.hash === "#inspection") return "inspection";
   if (window.location.hash === "#how-it-works") return "how";
   return "";
+}
+
+function NewsletterForm({ isBangla }) {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("");
+
+  const subscribe = async (event) => {
+    event.preventDefault();
+    setStatus("submitting");
+    setMessage("");
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Newsletter signup is temporarily unavailable.");
+      setEmail("");
+      setStatus("success");
+      setMessage(isBangla ? "ধন্যবাদ! আপনি RideBD আপডেটের তালিকায় যুক্ত হয়েছেন।" : "Thanks! You’re on the RideBD updates list.");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error instanceof Error ? error.message : "Newsletter signup is temporarily unavailable. Please try again.");
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 sm:p-6">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)] lg:items-center lg:gap-8">
+        <div>
+          <h2 className="text-lg font-bold">{isBangla ? "RideBD আপডেট পান" : "Stay in the loop"}</h2>
+          <p className="mt-1 text-sm leading-6 text-white/70">
+            {isBangla ? "নতুন বাইক, রাইডারদের পরামর্শ ও RideBD-এর খবর পান।" : "Get new listings, practical rider tips, and RideBD news."}
+          </p>
+        </div>
+        <form onSubmit={subscribe} className="min-w-0">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <label className="min-w-0 flex-1">
+              <span className="sr-only">{isBangla ? "আপনার ইমেইল ঠিকানা" : "Your email address"}</span>
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                maxLength={254}
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder={isBangla ? "আপনার ইমেইল ঠিকানা" : "Enter your email"}
+                className="h-12 w-full rounded-lg border border-white/15 bg-white px-4 text-sm text-brand-ink outline-none placeholder:text-brand-muted focus-visible:ring-2 focus-visible:ring-brand-amber"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={status === "submitting"}
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-amber px-5 text-sm font-bold text-brand-ink transition hover:bg-[#ffc55f] disabled:cursor-wait disabled:opacity-70"
+            >
+              {status === "submitting"
+                ? (isBangla ? "যুক্ত করা হচ্ছে…" : "Joining…")
+                : (isBangla ? "সাইন আপ" : "Sign me up")}
+              {status !== "submitting" && <ArrowRight size={16} />}
+            </button>
+          </div>
+          <p role={status === "error" ? "alert" : "status"} aria-live="polite" className={`mt-2 min-h-5 text-xs leading-5 ${status === "error" ? "text-red-200" : "text-white/65"}`}>
+            {message || (isBangla ? "সাইন আপ করলে RideBD-এর খবর ও আপডেট পেতে সম্মতি দিচ্ছেন।" : "By signing up, you agree to receive RideBD news and updates.")}
+          </p>
+        </form>
+      </div>
+    </div>
+  );
 }
 
 function App() {
@@ -2102,18 +2299,21 @@ function App() {
     }
   });
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [sessionReady, setSessionReady] = useState(false);
   const [authUser, setAuthUser] = useState(null);
   const [buyerAction, setBuyerAction] = useState(null);
   const [compareIds, setCompareIds] = useState([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
   const [selectedBike, setSelectedBike] = useState(getBikeFromUrl);
   const [showPostModal, setShowPostModal] = useState(false);
+  const [pendingSellRedirect, setPendingSellRedirect] = useState(null);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [postSubmitted, setPostSubmitted] = useState(false);
   const [toast, setToast] = useState("");
   const [resultsStatus, setResultsStatus] = useState("ready");
   const isBangla = language === "bn";
+  const requiresAuthentication = AUTH_REQUIRED_PAGES.has(page) || showPostModal;
   const activeNavKey = showPostModal
     ? "sell"
     : page === "results" || page === "detail" || page === "reservation" || page === "checkout"
@@ -2141,9 +2341,11 @@ function App() {
         if (!active) return;
         setAuthUser(user || null);
         setIsSignedIn(Boolean(user));
+        setSessionReady(true);
       })
       .catch((error) => {
         console.error("RideBD session check failed:", error);
+        if (active) setSessionReady(true);
       });
     return () => { active = false; };
   }, []);
@@ -2186,6 +2388,23 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const navigateToHow = (event) => {
+    if (event) event.preventDefault();
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("page", "how");
+    nextUrl.searchParams.delete("id");
+    nextUrl.searchParams.delete("returnTo");
+    nextUrl.searchParams.delete("returnScroll");
+    nextUrl.hash = "";
+    window.history.pushState({ page: "how" }, "", nextUrl);
+    setPage("how");
+    setActiveNav("how");
+    setSelectedBike(null);
+    setMobileMenuOpen(false);
+    setShowMobileFilters(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const navigateToBike = (bike) => {
     const nextUrl = new URL(window.location.href);
     nextUrl.searchParams.set("page", "detail");
@@ -2205,6 +2424,8 @@ function App() {
     const nextUrl = new URL(window.location.href);
     nextUrl.searchParams.delete("page");
     nextUrl.searchParams.delete("id");
+    nextUrl.searchParams.delete("returnTo");
+    nextUrl.searchParams.delete("returnScroll");
     nextUrl.hash = "";
     window.history.pushState({ page: "home" }, "", nextUrl);
     setPage("home");
@@ -2225,6 +2446,7 @@ function App() {
     nextUrl.searchParams.delete("page");
     nextUrl.searchParams.delete("id");
     nextUrl.searchParams.delete("returnTo");
+    nextUrl.searchParams.delete("returnScroll");
     nextUrl.hash = sectionId;
     window.history.pushState({ page: "home", sectionId }, "", nextUrl);
     setPage("home");
@@ -2253,22 +2475,66 @@ function App() {
     }
   };
 
-  const navigateToAuth = (returnPage = null) => {
-    const nextUrl = new URL(window.location.href);
+  const navigateToAuth = (event, options = {}) => {
+    if (event && typeof event.preventDefault === "function") event.preventDefault();
+    const currentUrl = new URL(window.location.href);
+    const returnTo = options.returnTo || `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`;
+    const nextUrl = new URL(currentUrl);
     nextUrl.searchParams.set("page", "auth");
-    if (returnPage) nextUrl.searchParams.set("returnTo", returnPage);
-    else {
-      nextUrl.searchParams.delete("id");
-      nextUrl.searchParams.delete("returnTo");
-    }
+    nextUrl.searchParams.set("returnTo", returnTo);
+    nextUrl.searchParams.set(
+      "returnScroll",
+      String(Number.isFinite(options.returnScroll) ? options.returnScroll : Math.round(window.scrollY)),
+    );
+    if (options.action) nextUrl.searchParams.set("returnAction", options.action);
+    else nextUrl.searchParams.delete("returnAction");
+    nextUrl.searchParams.delete("id");
     nextUrl.hash = "";
-    window.history.pushState({ page: "auth" }, "", nextUrl);
+    if (options.replaceCurrent) window.history.replaceState({ page: "auth" }, "", nextUrl);
+    else window.history.pushState({ page: "auth" }, "", nextUrl);
     setPage("auth");
-    if (!returnPage) setSelectedBike(null);
+    setSelectedBike(null);
     setMobileMenuOpen(false);
     setShowMobileFilters(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  useEffect(() => {
+    if (!sessionReady || isSignedIn || page === "auth" || !requiresAuthentication) return;
+    if (pendingSellRedirect) return;
+    navigateToAuth(null, { replaceCurrent: true });
+  }, [isSignedIn, navigateToAuth, page, pendingSellRedirect, requiresAuthentication, sessionReady]);
+
+  useEffect(() => {
+    if (!sessionReady || !pendingSellRedirect) return;
+    const pendingRedirect = pendingSellRedirect;
+    setPendingSellRedirect(null);
+    if (isSignedIn) {
+      setShowPostModal(true);
+      return;
+    }
+    navigateToAuth(null, { action: "sell", ...pendingRedirect });
+  }, [isSignedIn, navigateToAuth, pendingSellRedirect, sessionReady]);
+
+  const openSellModal = () => {
+    setMobileMenuOpen(false);
+    setShowMobileFilters(false);
+    if (!sessionReady) {
+      const currentUrl = new URL(window.location.href);
+      setPendingSellRedirect({
+        returnTo: `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`,
+        returnScroll: Math.round(window.scrollY),
+      });
+      return;
+    }
+    if (!isSignedIn) {
+      navigateToAuth(null, { action: "sell" });
+      return;
+    }
+    setShowPostModal(true);
+  };
+
+  const closeSellModal = () => setShowPostModal(false);
 
   const navigateToTransactionPage = (transactionPage, bike = selectedBike) => {
     if (!bike) return;
@@ -2276,6 +2542,7 @@ function App() {
     nextUrl.searchParams.set("page", transactionPage);
     nextUrl.searchParams.set("id", String(bike.id));
     nextUrl.searchParams.delete("returnTo");
+    nextUrl.searchParams.delete("returnScroll");
     nextUrl.hash = "";
     window.history.pushState({ page: transactionPage, bikeId: bike.id }, "", nextUrl);
     setPage(transactionPage);
@@ -2597,21 +2864,45 @@ function App() {
         onSignedIn={(user) => {
           setAuthUser(user);
           setIsSignedIn(true);
-          const returnTo = new URLSearchParams(window.location.search).get("returnTo");
-          if (["reservation", "checkout"].includes(returnTo) && (selectedBike || getBikeFromUrl())) {
-            navigateToTransactionPage(returnTo, selectedBike || getBikeFromUrl());
-          } else {
-            navigateHome();
+          setSessionReady(true);
+          const authParams = new URLSearchParams(window.location.search);
+          const returnTo = authParams.get("returnTo");
+          setShowPostModal(authParams.get("returnAction") === "sell");
+          if (returnTo?.startsWith("/") && !returnTo.startsWith("//")) {
+            const returnUrl = new URL(returnTo, window.location.origin);
+            if (returnUrl.origin === window.location.origin && returnUrl.searchParams.get("page") !== "auth") {
+              const savedScroll = Number(new URLSearchParams(window.location.search).get("returnScroll"));
+              window.history.replaceState({ page: returnUrl.searchParams.get("page") || "home" }, "", returnUrl);
+              const nextPage = getPageFromUrl();
+              setPage(nextPage);
+              setActiveNav(getActiveNavFromUrl());
+              setSelectedBike(["detail", "inspection", "reservation", "checkout"].includes(nextPage) ? getBikeFromUrl() : null);
+              setMobileMenuOpen(false);
+              setShowMobileFilters(false);
+              window.setTimeout(() => window.scrollTo(0, Number.isFinite(savedScroll) ? Math.max(0, savedScroll) : 0), 0);
+              return;
+            }
           }
+          navigateHome();
         }}
       />
+    );
+  }
+
+  if (requiresAuthentication && !isSignedIn) {
+    return (
+      <main data-theme="ridebd" className="grid min-h-screen place-items-center bg-brand-canvas">
+        <p role="status" aria-live="polite">
+          {sessionReady ? "Redirecting to sign in…" : "Checking your sign-in status…"}
+        </p>
+      </main>
     );
   }
 
   return (
     <div lang={language} data-theme="ridebd" className="min-h-screen bg-brand-canvas text-brand-ink">
       <div className="border-b border-brand-line bg-white">
-      <div className="relative mx-auto flex h-[74px] max-w-[1240px] items-center px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex h-[74px] max-w-[1700px] items-center px-4 sm:px-6 lg:px-8">
         <div className="shrink-0">
           <Logo onClick={navigateHome} />
         </div>
@@ -2626,7 +2917,7 @@ function App() {
               {isBangla ? "বাইক কিনুন" : "Buy a bike"}
             </a>
             <button
-              onClick={() => setShowPostModal(true)}
+              onClick={openSellModal}
               className={desktopNavClass("sell")}
               aria-pressed={activeNavKey === "sell"}
             >
@@ -2641,8 +2932,8 @@ function App() {
               {isBangla ? "ইন্সপেকশন" : "Inspection"}
             </a>
             <a
-              href="#how-it-works"
-              onClick={(event) => navigateToHomeSection(event, "how-it-works", "how")}
+              href="?page=how"
+              onClick={navigateToHow}
               className={desktopNavClass("how")}
               aria-current={activeNavKey === "how" ? "location" : undefined}
             >
@@ -2651,14 +2942,14 @@ function App() {
           </nav>
           <div className="flex shrink-0 items-center gap-1 md:gap-1.5 lg:gap-2">
             <button
-              onClick={() => isSignedIn ? signOut() : navigateToAuth(["reservation", "checkout"].includes(page) ? page : null)}
+              onClick={() => isSignedIn ? signOut() : navigateToAuth()}
               aria-label={isSignedIn ? `Sign out${authUser?.name ? ` ${authUser.name}` : ""}` : "Sign in to RideBD"}
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-brand-line bg-white px-2 lg:px-3 text-xs font-semibold text-brand hover:border-brand sm:text-sm"
             >
               <UserRound size={16} /> <span className="hidden lg:inline">{isSignedIn ? "Sign out" : "Sign in"}</span>
             </button>
             <button
-              onClick={() => setShowPostModal(true)}
+              onClick={openSellModal}
               className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark lg:inline-flex"
             >
               <span>{isBangla ? "বাইক বিক্রি করুন" : "Sell your bike"}</span><Plus size={16} />
@@ -2692,9 +2983,9 @@ function App() {
         {mobileMenuOpen && (
           <nav className="border-t border-brand-line bg-white px-4 py-3 md:hidden">
             <a href="?page=results" onClick={(event) => { event.preventDefault(); navigateToResults(); }} className={mobileNavClass("buy")} aria-current={activeNavKey === "buy" ? "page" : undefined}>{isBangla ? "বাইক কিনুন" : "Buy a bike"}</a>
-            <button onClick={() => { setMobileMenuOpen(false); setShowPostModal(true); }} className={`${mobileNavClass("sell")} w-full text-left`} aria-pressed={activeNavKey === "sell"}>{isBangla ? "বাইক বিক্রি করুন" : "Sell your bike"}</button>
+            <button onClick={openSellModal} className={`${mobileNavClass("sell")} w-full text-left`} aria-pressed={activeNavKey === "sell"}>{isBangla ? "বাইক বিক্রি করুন" : "Sell your bike"}</button>
             <a href="?page=inspection" onClick={navigateToInspection} className={mobileNavClass("inspection")} aria-current={activeNavKey === "inspection" ? "location" : undefined}>{isBangla ? "ইন্সপেকশন" : "Inspection"}</a>
-            <a href="#how-it-works" onClick={(event) => navigateToHomeSection(event, "how-it-works", "how")} className={mobileNavClass("how")} aria-current={activeNavKey === "how" ? "location" : undefined}>{isBangla ? "যেভাবে কাজ করে" : "How it works"}</a>
+            <a href="?page=how" onClick={navigateToHow} className={mobileNavClass("how")} aria-current={activeNavKey === "how" ? "page" : undefined}>{isBangla ? "যেভাবে কাজ করে" : "How it works"}</a>
           </nav>
         )}
       </div>
@@ -2706,7 +2997,7 @@ function App() {
             signedIn={isSignedIn}
             user={authUser}
             onBack={navigateBackToBike}
-            onSignIn={() => navigateToAuth("reservation")}
+            onSignIn={navigateToAuth}
             onInspection={() => navigateToInspection(null, selectedBike)}
           />
         ) : page === "checkout" && selectedBike ? (
@@ -2715,7 +3006,7 @@ function App() {
             signedIn={isSignedIn}
             user={authUser}
             onBack={navigateBackToBike}
-            onSignIn={() => navigateToAuth("checkout")}
+            onSignIn={navigateToAuth}
             onInspection={() => navigateToInspection(null, selectedBike)}
           />
         ) : page === "inspection" ? (
@@ -2723,6 +3014,14 @@ function App() {
             isBangla={isBangla}
             onNavigateHome={navigateHome}
             selectedBike={selectedBike}
+          />
+        ) : page === "how" ? (
+          <HowItWorksPage
+            isBangla={isBangla}
+            onNavigateHome={navigateHome}
+            onBrowse={navigateToResults}
+            onSell={openSellModal}
+            onInspection={() => navigateToInspection()}
           />
         ) : page === "detail" && selectedBike ? (
           <BikeDetailPage
@@ -2778,24 +3077,24 @@ function App() {
               alt=""
             />
           </div>
-          <div className="relative mx-auto flex min-h-[680px] max-w-[1480px] items-center px-4 py-12 sm:px-6 lg:min-h-[calc(100vh-74px)] lg:px-8">
+          <div className="relative mx-auto flex min-h-0 max-w-[1700px] items-center px-4 py-8 sm:px-6 sm:py-12 lg:min-h-[calc(100vh-74px)] lg:px-8 lg:py-12">
             <div className="relative z-10 w-full max-w-[740px]">
-              <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.11em] text-brand">
+              <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.11em] text-brand sm:mb-6">
                 <span className="h-2 w-2 rounded-full bg-brand-amber" />
                 {isBangla ? "বাংলাদেশের জন্য তৈরি" : "Built for Bangladesh"}
               </span>
-              <h1 className="max-w-[650px] text-[46px] font-extrabold leading-[1.04] tracking-[-0.06em] text-brand-ink sm:text-[60px] lg:text-[72px]">
+              <h1 className="max-w-[650px] text-[40px] font-extrabold leading-[1.06] tracking-[-0.055em] text-brand-ink sm:text-[60px] sm:leading-[1.04] sm:tracking-[-0.06em] lg:text-[72px]">
                 <span className="block">{isBangla ? "সঠিক বাইক খুঁজুন।" : "Find the right bike."}</span>
                 <span className="block text-brand">{isBangla ? "আত্মবিশ্বাসে চালান।" : "Ride with confidence."}</span>
               </h1>
-              <p className="mt-5 max-w-[610px] text-base leading-7 text-brand-muted sm:text-lg sm:leading-8">
+              <p className="mt-4 max-w-[610px] text-sm leading-6 text-brand-muted sm:mt-5 sm:text-lg sm:leading-8">
                 {isBangla
                   ? "কাল্পনিক নমুনা বিজ্ঞাপন তুলনা করুন, সরাসরি বিক্রেতার সঙ্গে কথা বলুন এবং চাইলে স্বাধীন ইন্সপেকশন নিন।"
                   : "Compare fictional sample listings, talk directly with sellers, and choose optional independent inspection support."}
               </p>
               <button
-                onClick={() => setShowPostModal(true)}
-                className="mt-6 inline-flex h-[54px] items-center gap-2 rounded-xl border border-brand-line bg-white px-5 text-sm font-bold text-brand-ink shadow-sm transition hover:border-brand hover:text-brand"
+                onClick={openSellModal}
+                className="mt-5 inline-flex h-12 items-center gap-2 rounded-xl border border-brand-line bg-white px-5 text-sm font-bold text-brand-ink shadow-sm transition hover:border-brand hover:text-brand sm:mt-6 sm:h-[54px]"
               >
                 <Plus size={19} /> {isBangla ? "বাইক বিক্রি করুন" : "Sell your bike"}
               </button>
@@ -2804,9 +3103,9 @@ function App() {
                   event.preventDefault();
                   navigateToResults();
                 }}
-                className="mt-8 grid max-w-[730px] grid-cols-1 gap-3 rounded-2xl border border-white bg-white p-4 shadow-soft sm:grid-cols-2 sm:p-5"
+                className="mt-6 grid max-w-[730px] grid-cols-1 gap-2.5 rounded-2xl border border-white bg-white p-3 shadow-soft sm:mt-8 sm:grid-cols-2 sm:gap-3 sm:p-5"
               >
-                <label className="flex h-[54px] items-center gap-3 rounded-xl border border-brand-line bg-brand-canvas px-4">
+                <label className="flex h-12 items-center gap-3 rounded-xl border border-brand-line bg-brand-canvas px-4 sm:h-[54px]">
                   <Search size={18} className="shrink-0 text-brand-muted" />
                   <span className="sr-only">{isBangla ? "বাইক খুঁজুন" : "Search bikes"}</span>
                   <input
@@ -2816,7 +3115,7 @@ function App() {
                     className="w-full bg-transparent text-sm text-brand-ink outline-none placeholder:text-brand-muted"
                   />
                 </label>
-                <label className="flex h-[54px] items-center gap-3 rounded-xl border border-brand-line bg-brand-canvas px-4">
+                <label className="flex h-12 items-center gap-3 rounded-xl border border-brand-line bg-brand-canvas px-4 sm:h-[54px]">
                   <span className="text-sm font-semibold text-brand-muted">৳</span>
                   <span className="sr-only">{isBangla ? "সর্বোচ্চ বাজেট নির্বাচন করুন" : "Choose maximum budget"}</span>
                   <select
@@ -2831,7 +3130,7 @@ function App() {
                   </select>
                   <ChevronDown size={16} className="shrink-0 text-brand-muted" />
                 </label>
-                <label className="flex h-[54px] items-center gap-3 rounded-xl border border-brand-line bg-brand-canvas px-4">
+                <label className="flex h-12 items-center gap-3 rounded-xl border border-brand-line bg-brand-canvas px-4 sm:h-[54px]">
                   <MapPin size={18} className="shrink-0 text-brand-muted" />
                   <span className="sr-only">{isBangla ? "অবস্থান নির্বাচন করুন" : "Choose location"}</span>
                   <select
@@ -2847,7 +3146,7 @@ function App() {
                   </select>
                   <ChevronDown size={16} className="shrink-0 text-brand-muted" />
                 </label>
-                <button type="submit" className="flex h-[54px] items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white transition hover:bg-brand-dark">
+                <button type="submit" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white transition hover:bg-brand-dark sm:h-[54px]">
                   {isBangla ? "বাইক খুঁজুন" : "Search bikes"}
                 </button>
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
@@ -2872,7 +3171,7 @@ function App() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1240px] px-4 pb-14 pt-12 sm:px-6 lg:px-8" id="browse">
+        <section className="mx-auto max-w-[1700px] px-4 pb-14 pt-12 sm:px-6 lg:px-8" id="browse">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{isBangla ? "আপনার পরবর্তী যাত্রার জন্য" : "Made for your next chapter"}</p>
@@ -2919,7 +3218,7 @@ function App() {
         </section>
 
         <section id="how-it-works" className="border-y border-brand-line bg-white">
-          <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1700px] px-4 py-12 sm:px-6 lg:px-8">
             <div className="max-w-xl">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{isBangla ? "যেভাবে কাজ করে" : "How it works"}</p>
               <h2 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">{isBangla ? "আপনার পরবর্তী বাইক খোঁজা সহজ" : "A clearer way to find your next bike"}</h2>
@@ -2950,12 +3249,15 @@ function App() {
                 </div>
               ))}
             </div>
+            <a href="?page=how" onClick={navigateToHow} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand hover:text-brand-dark">
+              {isBangla ? "সম্পূর্ণ নির্দেশিকা পড়ুন" : "Read the full guide"} <ArrowRight size={15} />
+            </a>
           </div>
         </section>
 
         <TestimonialsSection isBangla={isBangla} />
 
-        <section id="inspection" className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6 lg:px-8">
+        <section id="inspection" className="mx-auto max-w-[1700px] px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid gap-6 rounded-2xl border border-brand-line bg-white p-6 shadow-soft sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-8">
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-canvas text-brand"><ClipboardCheck size={23} /></span>
             <div className="max-w-2xl">
@@ -2974,7 +3276,7 @@ function App() {
         </section>
 
         <section id="safety" className="border-y border-brand-line bg-white">
-          <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1700px] px-4 py-12 sm:px-6 lg:px-8">
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-2 rounded-full bg-brand-canvas px-3 py-1.5 text-xs font-semibold text-brand">
                 <ShieldCheck size={14} /> {isBangla ? "নিরাপদে কেনাকাটার পরামর্শ" : "Buyer safety"}
@@ -3007,7 +3309,7 @@ function App() {
           </div>
         </section>
 
-        <section id="buyer-checklist" className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+        <section id="buyer-checklist" className="mx-auto max-w-[1700px] px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-5 rounded-2xl bg-brand-line/60 p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="flex gap-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-brand"><Bike size={23} /></span>
@@ -3016,7 +3318,7 @@ function App() {
                 <p className="mt-1 max-w-[530px] text-sm leading-6 text-brand-muted">{isBangla ? "বাইকের দরকারি তথ্য দিয়ে বিনামূল্যে বিজ্ঞাপন তৈরি করুন।" : "Create a clear listing with the details buyers care about. It’s free to get started."}</p>
               </div>
             </div>
-            <button onClick={() => setShowPostModal(true)} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-dark">
+            <button onClick={openSellModal} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-dark">
               {isBangla ? "বাইক বিজ্ঞাপন দিন" : "Post your bike"} <ArrowRight size={15} />
             </button>
           </div>
@@ -3026,8 +3328,8 @@ function App() {
       </main>
 
       <footer className="bg-brand-dark text-white">
-        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 border-b border-white/15 py-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="mx-auto max-w-[1700px] px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-5 border-b border-white/15 py-7 sm:py-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
               <a href="/" onClick={navigateHome} className="inline-flex items-center gap-3" aria-label="RideBD home">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-dark"><Bike size={24} strokeWidth={2.2} /></span>
@@ -3036,6 +3338,17 @@ function App() {
               <p className="mt-3 max-w-md text-sm leading-6 text-white/75">
                 {isBangla ? "আপনার পরবর্তী যাত্রা শুরু হোক সঠিক তথ্য ও নিজের সিদ্ধান্ত দিয়ে।" : "Find your next ride with clear information and the confidence to decide at your own pace."}
               </p>
+              <div className="mt-3 flex items-center gap-2" aria-label={isBangla ? "সামাজিক যোগাযোগমাধ্যম" : "Social media"}>
+                <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white/75 transition hover:border-white/50 hover:bg-white/10 hover:text-white">
+                  <Facebook size={17} aria-hidden="true" />
+                </a>
+                <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white/75 transition hover:border-white/50 hover:bg-white/10 hover:text-white">
+                  <Instagram size={17} aria-hidden="true" />
+                </a>
+                <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white/75 transition hover:border-white/50 hover:bg-white/10 hover:text-white">
+                  <Youtube size={17} aria-hidden="true" />
+                </a>
+              </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               <button
@@ -3045,7 +3358,7 @@ function App() {
                 {isBangla ? "বাইক দেখুন" : "Browse bikes"} <ArrowRight size={16} />
               </button>
               <button
-                onClick={() => setShowPostModal(true)}
+                onClick={openSellModal}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 px-5 text-sm font-bold text-white transition hover:border-white hover:bg-white/10"
               >
                 {isBangla ? "বাইক বিক্রি করুন" : "Sell your bike"} <ArrowRight size={16} />
@@ -3053,39 +3366,43 @@ function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 py-9 sm:grid-cols-3 lg:py-11">
+          <div className="border-b border-white/15 py-5 sm:py-6">
+            <NewsletterForm isBangla={isBangla} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-8 gap-y-5 py-6 sm:grid-cols-3 sm:gap-y-6 lg:py-7">
             <div>
               <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">{isBangla ? "ঘুরে দেখুন" : "Explore"}</h2>
-              <ul className="mt-4 space-y-3 text-sm text-white/75">
-                <li><button onClick={navigateToResults} className="min-h-11 text-left transition hover:text-white">{isBangla ? "সব বাইক" : "Browse all bikes"}</button></li>
-                <li><a href="#how-it-works" onClick={(event) => navigateToHomeSection(event, "how-it-works", "how")} className="inline-flex min-h-11 items-center transition hover:text-white">{isBangla ? "যেভাবে কাজ করে" : "How it works"}</a></li>
-                <li><a href="?page=inspection" onClick={navigateToInspection} className="inline-flex min-h-11 items-center transition hover:text-white">{isBangla ? "স্বাধীন ইন্সপেকশন" : "Independent inspection"}</a></li>
+              <ul className="mt-2.5 space-y-1 text-sm text-white/75">
+                <li><button onClick={navigateToResults} className="min-h-10 text-left transition hover:text-white">{isBangla ? "সব বাইক" : "Browse all bikes"}</button></li>
+                <li><a href="?page=how" onClick={navigateToHow} className="inline-flex min-h-10 items-center transition hover:text-white">{isBangla ? "যেভাবে কাজ করে" : "How it works"}</a></li>
+                <li><a href="?page=inspection" onClick={navigateToInspection} className="inline-flex min-h-10 items-center transition hover:text-white">{isBangla ? "স্বাধীন ইন্সপেকশন" : "Independent inspection"}</a></li>
               </ul>
             </div>
             <div>
               <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">{isBangla ? "বিক্রেতাদের জন্য" : "For sellers"}</h2>
-              <ul className="mt-4 space-y-3 text-sm text-white/75">
-                <li><button onClick={() => setShowPostModal(true)} className="min-h-11 text-left transition hover:text-white">{isBangla ? "বিজ্ঞাপন তৈরি করুন" : "Create a bike listing"}</button></li>
-                <li><a href="#safety" onClick={(event) => navigateToHomeSection(event, "safety")} className="inline-flex min-h-11 items-center transition hover:text-white">{isBangla ? "নিরাপদে কেনাবেচা" : "Buying & selling safely"}</a></li>
+              <ul className="mt-2.5 space-y-1 text-sm text-white/75">
+                <li><button onClick={openSellModal} className="min-h-10 text-left transition hover:text-white">{isBangla ? "বিজ্ঞাপন তৈরি করুন" : "Create a bike listing"}</button></li>
+                <li><a href="#safety" onClick={(event) => navigateToHomeSection(event, "safety")} className="inline-flex min-h-10 items-center transition hover:text-white">{isBangla ? "নিরাপদে কেনাবেচা" : "Buying & selling safely"}</a></li>
               </ul>
             </div>
             <div className="col-span-2 sm:col-span-1">
               <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-brand-amber">{isBangla ? "স্বচ্ছতা" : "Good to know"}</h2>
-              <p className="mt-4 max-w-xs text-sm leading-6 text-white/75">
+              <p className="mt-2.5 max-w-xs text-sm leading-6 text-white/75">
                 {isBangla
                   ? "নমুনা বিজ্ঞাপন ও গল্পগুলো কাল্পনিক। RideBD লেনদেন, পেমেন্ট বা এসক্রো পরিচালনা করে না।"
                   : "Sample listings and stories are fictional. RideBD does not handle transactions, payments, or escrow."}
               </p>
-              <a href="https://brta.gov.bd/" target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-white transition hover:text-brand-amber">
+              <a href="https://brta.gov.bd/" target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-white transition hover:text-brand-amber">
                 {isBangla ? "BRTA-এর তথ্য দেখুন" : "Check current BRTA guidance"} <ArrowUpRight size={14} />
               </a>
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-white/15 py-5 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-white/15 py-4 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
             <p>© 2026 RideBD · {isBangla ? "সর্বস্বত্ব সংরক্ষিত।" : "All rights reserved."}</p>
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-              <label className="relative flex min-h-11 items-center">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <label className="relative flex min-h-10 items-center">
                 <span className="sr-only">{isBangla ? "ভাষা নির্বাচন করুন" : "Choose language"}</span>
                 <select
                   value={language}
@@ -3155,10 +3472,10 @@ function App() {
       )}
 
       {showPostModal && (
-        <Modal title="Create a bike listing" onClose={() => setShowPostModal(false)} size="max-w-3xl">
+        <Modal title="Create a bike listing" onClose={closeSellModal} size="max-w-3xl">
           <SellBikeWizard
             isBangla={isBangla}
-            onClose={() => setShowPostModal(false)}
+            onClose={closeSellModal}
             notify={notify}
           />
         </Modal>
