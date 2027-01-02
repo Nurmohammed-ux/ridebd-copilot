@@ -2183,6 +2183,16 @@ function getPageFromUrl() {
   return "home";
 }
 
+function setMetaTag(attribute, value, content) {
+  let tag = document.head.querySelector(`meta[${attribute}="${value}"]`);
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.setAttribute(attribute, value);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute("content", content);
+}
+
 function getActiveNavFromUrl() {
   const currentPage = getPageFromUrl();
   if (currentPage === "results" || currentPage === "detail" || currentPage === "reservation" || currentPage === "checkout") return "buy";
@@ -2306,6 +2316,56 @@ function App() {
   const [toast, setToast] = useState("");
   const [resultsStatus, setResultsStatus] = useState("ready");
   const isBangla = language === "bn";
+
+  useEffect(() => {
+    const bikeName = selectedBike?.title;
+    const pageMetadata = {
+      home: {
+        title: "Find Used Motorcycles in Bangladesh",
+        description: "Explore RideBD's illustrative motorcycle listings across Bangladesh. Compare bikes by make, budget, and location, and learn how to buy and sell safely.",
+      },
+      results: {
+        title: "Browse Used Motorcycles",
+        description: "Browse illustrative used motorcycle listings across Bangladesh. Compare makes, prices, locations, and specifications on RideBD.",
+      },
+      detail: {
+        title: bikeName ? `${bikeName} Used Motorcycle Listing` : "Used Motorcycle Details",
+        description: selectedBike
+          ? `Explore the illustrative ${bikeName} listing in ${selectedBike.location}, including its ${selectedBike.year} model year, ${selectedBike.cc} cc engine, and asking price of ${formatPrice(selectedBike.price)}.`
+          : "Review used motorcycle listing details and buying information on RideBD.",
+      },
+      how: {
+        title: "How RideBD Works",
+        description: "Learn how to browse motorcycle listings, contact sellers, arrange an inspection, and complete a safe in-person purchase with RideBD.",
+      },
+      inspection: {
+        title: "Independent Motorcycle Inspection",
+        description: "Arrange an independent motorcycle inspection in Bangladesh and review the checks to consider before buying a used bike.",
+      },
+      reservation: {
+        title: bikeName ? `Request a ${bikeName} Reservation` : "Request a Bike Reservation",
+        description: "Review reservation request details on RideBD. Requests are illustrative and do not reserve a motorcycle or notify its seller.",
+      },
+      checkout: {
+        title: bikeName ? `${bikeName} Purchase Request` : "Motorcycle Purchase Request",
+        description: "Review an illustrative motorcycle purchase request on RideBD. No payment is processed and no order is confirmed.",
+      },
+      auth: {
+        title: "Sign In or Create an Account",
+        description: "Sign in to your RideBD account or create one to continue browsing and managing motorcycle listings.",
+      },
+    };
+    const metadata = pageMetadata[page] || pageMetadata.home;
+    const title = `${metadata.title} | RideBD`;
+
+    document.title = title;
+    setMetaTag("name", "description", metadata.description);
+    setMetaTag("property", "og:title", title);
+    setMetaTag("property", "og:description", metadata.description);
+    setMetaTag("name", "twitter:title", title);
+    setMetaTag("name", "twitter:description", metadata.description);
+    setMetaTag("name", "robots", ["auth", "reservation", "checkout"].includes(page) ? "noindex, nofollow" : "index, follow");
+  }, [page, selectedBike]);
 
   useEffect(() => {
     if (page !== "home") return undefined;
